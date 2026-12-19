@@ -1,0 +1,91 @@
+# Phonescope Practice
+
+A dummy app for testing Phonescope on Android. No Gradle: `build.sh` calls the Android SDK tools directly.
+
+```bash
+android/build.sh            # build/phonescope-practice.apk
+android/build.sh --install  # build, install on the phone via adb and launch
+```
+
+It trusts user certificates and allows http, so the proxy sees all traffic. Data comes
+from dummyjson.com and httpbin.org.
+
+| Button | What it sends | What to check |
+| --- | --- | --- |
+| Products, Search | GET with a product list | "Empty response", "Long text", "Lots of data" |
+| Login | POST with a password, JWT in the response | Password and token are hidden |
+| Profile | GET with `Authorization: Bearer` | "Session expired": the login screen opens, no data is lost |
+| Checkout | POST with a card number, CVV, `api_key` | Masking |
+| HTTP (plain) | http without TLS, `session_id` in the URL | Visible without a certificate |
+| Image | PNG | Binary response |
+| Error 500, Slow 5s | An error and a 5 s delay | Error text, "Retry", indicator |
+| Burst ×10 | 10 parallel requests | The list does not get mixed up |
+| Log error, Crash | An error in logcat, a crash | Log |
+| Card (leak) | A screen that is never freed: +4 MB on every open and back | "Memory leak check" says it looks like a leak |
+| Card (no leak) | The same screen, fixed: it unsubscribes when closed | "Memory leak check" says no leak |
+| My orders | GET `https://api.demo-shop.test/v1/orders`, a backend that doesn't exist | Stubs: the screen works before the server does |
+| Long list | 500 rows that are slow to draw | Phone → smoothness: dropped frames while scrolling |
+| Slow start | Turns on 1.5 s of work before the first frame (restart the app) | Phone → launch time |
+
+With no network, on a timeout and on a certificate error, the app shows a clear message and a "Retry" button.
+
+A button can be pressed at launch, which is handy for recording videos, with the same names as the iPhone app's
+`-action`: `adb shell am start -n app.phonescope.practice/.MainActivity -e action products` (`products`, `search`,
+`login`, `checkout`, `http`, `image`, `error500`, `slow`, `burst`, `log`, `card-leak`, `card`, `orders`, `long-list`).
+A product with `"stock": 0` from a stub or a check is marked "Out of stock".
+
+## My orders: a screen without a backend
+
+The orders screen is written, the server isn't: `api.demo-shop.test` never resolves (`.test` is a reserved domain).
+Without a stub the app says the orders server isn't ready yet. With one, Phonescope answers in its place.
+
+In Phonescope: **Stubs → Import** and pick `stubs/orders.json`. It has one stub with seven variants;
+switch between them while you tap **My orders** again:
+
+| Variant | What the screen shows |
+| --- | --- |
+| Three orders | On the way, delivered, cancelled |
+| No orders | The empty state |
+| Very long name | A 120-character product name |
+| Unknown status | `awaiting_pickup`, a status the app doesn't know |
+| 100 orders | A long list |
+| Slow server, 4 s | The loading indicator |
+| Server error 500 | The error message and **Retry** |
+
+Two bugs are left in on purpose, for a tester to find with these stubs: "1 items" instead of "1 item", and an
+unknown status shown as the raw `awaiting_pickup`.
+
+## Analytics
+
+Every action sends a Mixpanel event to `api.mixpanel.com/track` with a made-up project token, so Mixpanel
+drops them, but Phonescope's **Analytics** tab reads them. Load the tracking plan
+`analytics/tracking-plan.csv` there.
+
+| Action | Event |
+| --- | --- |
+| Start | `app_open`, `screen_view` |
+| Products | `product_list_viewed` |
+| Search | `Search` |
+| Login | `login` |
+| Tap a product in the list | `add_to_cart` |
+| Checkout | `purchse` |
+| My orders | `orders_viewed` |
+| A deep link | `deeplink_opened` |
+
+Bugs left in on purpose, and what Phonescope shows for them:
+
+- `Search` instead of `search`: marked as a likely typo.
+- `add_to_cart` without `price` and `currency`: missing parameters.
+- `purchse` instead of `purchase`: an event that isn't in the plan, and `purchase` never seen.
+- `screen_view` fires twice on start: counted twice.
+- `deeplink_opened` isn't in the plan; `share_product` is in the plan but the app has no such button.
+
+## The Phone tab
+
+- **Dark mode:** the screen follows it, but list titles stay black and disappear on the dark background.
+- **Large font:** buttons have a fixed height, so their text gets clipped.
+- **App language:** Russian and German translations; "My orders" is left in English in Russian, and the long
+  German words don't fit the buttons. Arabic and Hebrew mirror the layout (`supportsRtl`).
+- **Deep links:** `phonescope-practice://orders` opens the orders, `phonescope-practice://product/5` a product.
+- **Permissions:** on Android 13+ the app asks to send notifications on first start; resetting permissions asks
+  again. With the permission, an order "On the way" shows a notification.
