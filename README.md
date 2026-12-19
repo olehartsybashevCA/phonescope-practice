@@ -19,3 +19,5 @@ made-up project token, so Mixpanel drops them; Phonescope reads them on the way.
 Some of the bugs to find: analytics events with a typo, a missing parameter and a duplicate; list titles that
 disappear in dark mode; buttons that clip their text with a large font; a label left untranslated; an order status
 the app doesn't know. The READMEs list all of them, so read them after you have looked.
+
+MIT license: use it in your courses and materials freely, see [`LICENSE`](LICENSE).
