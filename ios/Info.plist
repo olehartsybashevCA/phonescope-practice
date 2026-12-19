@@ -30,6 +30,9 @@
 		<string>he</string>
 		<string>ja</string>
 	</array>
+	<!-- Only standard HTTPS: no export compliance questions for each build -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Shows where the phone thinks it is, to check a location set in Phonescope.</string>
 </dict>
