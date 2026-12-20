@@ -3,6 +3,10 @@
 An app to practice mobile testing with [Phonescope](https://phonescope.app): it sends real requests, and it has
 bugs left in on purpose for you to find. The same app for Android and iPhone.
 
+**Install it:** [Android APK](https://phonescope.app/get/practice-android) ·
+[iPhone via TestFlight](https://testflight.apple.com/join/UtzxdZ1h) · tasks with hints and answers:
+[phonescope.app/learn/practice-app](https://phonescope.app/learn/practice-app)
+
 | Folder | Contents |
 | --- | --- |
 | [`android/`](android) | The Android app: `android/build.sh --install` builds it and installs it on the phone or emulator |
