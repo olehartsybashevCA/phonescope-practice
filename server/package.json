@@ -1,0 +1,14 @@
+{
+  "name": "phonescope-practice-server",
+  "private": true,
+  "type": "module",
+  "description": "The GraphQL server the Phonescope Practice apps talk to, as a Cloudflare Worker",
+  "scripts": {
+    "test": "node --test test/",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "graphql": "^16.11.0"
+  }
+}

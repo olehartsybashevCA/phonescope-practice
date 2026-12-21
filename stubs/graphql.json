@@ -1,0 +1,89 @@
+{
+  "format": "testtool-stubs",
+  "version": 2,
+  "stubs": [
+    {
+      "name": "GraphQL: orders",
+      "enabled": false,
+      "method": "POST",
+      "host": "practice.phonescope.app",
+      "path": "/graphql",
+      "operation": "GetOrders",
+      "variants": [
+        {
+          "name": "Three orders",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "body": "{\n  \"data\": {\n    \"orders\": [\n      {\n        \"id\": \"1042\",\n        \"title\": \"Wireless earbuds, phone case\",\n        \"status\": \"ON_THE_WAY\",\n        \"total\": 48.9,\n        \"items\": 2,\n        \"eta\": \"Today, 18:00–20:00\"\n      },\n      {\n        \"id\": \"1038\",\n        \"title\": \"Coffee beans 1 kg\",\n        \"status\": \"DELIVERED\",\n        \"total\": 21.5,\n        \"items\": 1,\n        \"eta\": null\n      },\n      {\n        \"id\": \"1031\",\n        \"title\": \"Desk lamp\",\n        \"status\": \"CANCELLED\",\n        \"total\": 34.0,\n        \"items\": 1,\n        \"eta\": null\n      }\n    ],\n    \"recommendations\": [\n      {\n        \"id\": \"p-1\",\n        \"title\": \"Phone stand\",\n        \"price\": 12.5\n      },\n      {\n        \"id\": \"p-2\",\n        \"title\": \"USB-C cable 2 m\",\n        \"price\": 9.99\n      }\n    ]\n  }\n}",
+          "delay_ms": 0
+        },
+        {
+          "name": "No orders",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "body": "{\n  \"data\": {\n    \"orders\": [],\n    \"recommendations\": []\n  }\n}",
+          "delay_ms": 0
+        },
+        {
+          "name": "Error inside a 200 answer",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "body": "{\n  \"data\": null,\n  \"errors\": [\n    {\n      \"message\": \"Order service is unavailable\",\n      \"extensions\": {\n        \"code\": \"INTERNAL_SERVER_ERROR\"\n      }\n    }\n  ]\n}",
+          "delay_ms": 0
+        },
+        {
+          "name": "Recommendations failed, orders arrived",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "body": "{\n  \"data\": {\n    \"orders\": [\n      {\n        \"id\": \"1042\",\n        \"title\": \"Wireless earbuds, phone case\",\n        \"status\": \"ON_THE_WAY\",\n        \"total\": 48.9,\n        \"items\": 2,\n        \"eta\": \"Today, 18:00–20:00\"\n      },\n      {\n        \"id\": \"1038\",\n        \"title\": \"Coffee beans 1 kg\",\n        \"status\": \"DELIVERED\",\n        \"total\": 21.5,\n        \"items\": 1,\n        \"eta\": null\n      },\n      {\n        \"id\": \"1031\",\n        \"title\": \"Desk lamp\",\n        \"status\": \"CANCELLED\",\n        \"total\": 34.0,\n        \"items\": 1,\n        \"eta\": null\n      }\n    ],\n    \"recommendations\": null\n  },\n  \"errors\": [\n    {\n      \"message\": \"Recommendation service timed out\",\n      \"path\": [\n        \"recommendations\"\n      ],\n      \"extensions\": {\n        \"code\": \"INTERNAL_SERVER_ERROR\"\n      }\n    }\n  ]\n}",
+          "delay_ms": 0
+        },
+        {
+          "name": "Unknown status",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "body": "{\n  \"data\": {\n    \"orders\": [\n      {\n        \"id\": \"1042\",\n        \"title\": \"Wireless earbuds, phone case\",\n        \"status\": \"AWAITING_PICKUP\",\n        \"total\": 48.9,\n        \"items\": 2,\n        \"eta\": \"Today, 18:00–20:00\"\n      }\n    ],\n    \"recommendations\": [\n      {\n        \"id\": \"p-1\",\n        \"title\": \"Phone stand\",\n        \"price\": 12.5\n      },\n      {\n        \"id\": \"p-2\",\n        \"title\": \"USB-C cable 2 m\",\n        \"price\": 9.99\n      }\n    ]\n  }\n}",
+          "delay_ms": 0
+        },
+        {
+          "name": "Slow server, 4 s",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "body": "{\n  \"data\": {\n    \"orders\": [\n      {\n        \"id\": \"1042\",\n        \"title\": \"Wireless earbuds, phone case\",\n        \"status\": \"ON_THE_WAY\",\n        \"total\": 48.9,\n        \"items\": 2,\n        \"eta\": \"Today, 18:00–20:00\"\n      },\n      {\n        \"id\": \"1038\",\n        \"title\": \"Coffee beans 1 kg\",\n        \"status\": \"DELIVERED\",\n        \"total\": 21.5,\n        \"items\": 1,\n        \"eta\": null\n      },\n      {\n        \"id\": \"1031\",\n        \"title\": \"Desk lamp\",\n        \"status\": \"CANCELLED\",\n        \"total\": 34.0,\n        \"items\": 1,\n        \"eta\": null\n      }\n    ],\n    \"recommendations\": [\n      {\n        \"id\": \"p-1\",\n        \"title\": \"Phone stand\",\n        \"price\": 12.5\n      },\n      {\n        \"id\": \"p-2\",\n        \"title\": \"USB-C cable 2 m\",\n        \"price\": 9.99\n      }\n    ]\n  }\n}",
+          "delay_ms": 4000
+        }
+      ]
+    },
+    {
+      "name": "GraphQL: profile",
+      "enabled": false,
+      "method": "POST",
+      "host": "practice.phonescope.app",
+      "path": "/graphql",
+      "operation": "GetProfile",
+      "variants": [
+        {
+          "name": "Signed in",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "body": "{\n  \"data\": {\n    \"me\": {\n      \"id\": \"u-7\",\n      \"name\": \"Emily Johnson\",\n      \"email\": \"emily.johnson@example.com\",\n      \"loyaltyPoints\": 320\n    }\n  }\n}",
+          "delay_ms": 0
+        },
+        {
+          "name": "Session expired",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "body": "{\n  \"data\": null,\n  \"errors\": [\n    {\n      \"message\": \"Not authenticated\",\n      \"extensions\": {\n        \"code\": \"UNAUTHENTICATED\"\n      }\n    }\n  ]\n}",
+          "delay_ms": 0
+        },
+        {
+          "name": "No loyalty points yet",
+          "status": 200,
+          "content_type": "application/json; charset=utf-8",
+          "body": "{\n  \"data\": {\n    \"me\": {\n      \"id\": \"u-7\",\n      \"name\": \"Emily Johnson\",\n      \"email\": \"emily.johnson@example.com\",\n      \"loyaltyPoints\": null\n    }\n  }\n}",
+          "delay_ms": 0
+        }
+      ]
+    }
+  ]
+}

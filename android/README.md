@@ -8,7 +8,7 @@ android/build.sh --install  # build, install on the phone via adb and launch
 ```
 
 It trusts user certificates and allows http, so the proxy sees all traffic. Data comes
-from dummyjson.com and httpbin.org.
+from dummyjson.com and httpbin.org, and from the app's own GraphQL server.
 
 | Button | What it sends | What to check |
 | --- | --- | --- |
@@ -24,6 +24,7 @@ from dummyjson.com and httpbin.org.
 | Card (leak) | A screen that is never freed: +4 MB on every open and back | "Memory leak check" says it looks like a leak |
 | Card (no leak) | The same screen, fixed: it unsubscribes when closed | "Memory leak check" says no leak |
 | My orders | GET `https://api.demo-shop.test/v1/orders`, a backend that doesn't exist | Stubs: the screen works before the server does |
+| GraphQL orders, profile, buy | POST to one GraphQL address, see [GraphQL](#graphql) | Errors inside a 200 answer, a partial response |
 | Long list | 500 rows that are slow to draw | Phone → smoothness: dropped frames while scrolling |
 | Slow start | Turns on 1.5 s of work before the first frame (restart the app) | Phone → launch time |
 
@@ -54,6 +55,34 @@ switch between them while you tap **My orders** again:
 
 Two bugs are left in on purpose, for a tester to find with these stubs: "1 items" instead of "1 item", and an
 unknown status shown as the raw `awaiting_pickup`.
+
+## GraphQL
+
+Three buttons talk to the app's own GraphQL server, `https://practice.phonescope.app/graphql` (its code is in
+[`server/`](../server)). Every request is a POST to that one address: what is asked is in the body. Phonescope
+reads the operation out of it, so the three requests have their own names and their own checks and stubs.
+This needs a Phonescope newer than 0.1.4.
+
+| Button | Operation | What to check |
+| --- | --- | --- |
+| GraphQL orders | `query GetOrders`: orders and recommendations | "Server is broken", "Partial response", "Empty response", "Lots of data" |
+| GraphQL profile | `query GetProfile` | "Session expired": the login dialog opens |
+| GraphQL buy | `mutation PlaceOrder` with a product, a quantity and a promo code | The warning on the request in Phonescope; "Edit and send" |
+
+A GraphQL server reports a failure inside an answer with code 200, in `errors`. The profile reads it, as every
+screen should. The other two don't, and four bugs are left in on purpose:
+
+- **GraphQL orders + "Server is broken":** the app says "No orders yet" instead of an error.
+- **GraphQL orders + "Partial response":** the recommendations come back as `null` with an error next to them, and
+  the app shows "Unexpected response" instead of the orders that did arrive. The schema allows `null` there.
+- **GraphQL buy** sends the quantity as text (`"2"`) where the schema wants a number. The server refuses it, and
+  Phonescope marks the request: "Error inside the response".
+- **GraphQL buy** says "Order placed" anyway. To prove the server is fine, use **Edit and send**, change
+  `"quantity": "2"` to `"quantity": 2` in the variables and send: the order comes back.
+
+`stubs/graphql.json` has stubs for `GetOrders` and `GetProfile`, each with several variants. They are switched off
+in the file, so importing them doesn't replace the server until you turn one on. `-e action` also takes
+`gql-orders`, `gql-profile` and `gql-buy`.
 
 ## Analytics
 

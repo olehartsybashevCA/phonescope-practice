@@ -1,7 +1,8 @@
 # Phonescope Practice for iPhone
 
 A dummy app for testing Phonescope on iPhone: the twin of [`android/`](../android) for Android, with the same
-buttons. SwiftUI, iOS 17+, no dependencies. Data comes from dummyjson.com and httpbin.org.
+buttons. SwiftUI, iOS 17+, no dependencies. Data comes from dummyjson.com and httpbin.org, and from the app's
+own GraphQL server.
 
 ```bash
 ios/build.sh                          # build, install and launch on the booted simulator
@@ -31,18 +32,19 @@ is trusted. Plain HTTP is allowed on purpose (App Transport Security is off). Th
 | Card (leak) | A screen that is never freed: +4 MB on every open and back | "Memory leak check" says it looks like a leak |
 | Card (no leak) | The same screen, fixed: it unsubscribes when closed | "Memory leak check" says no leak |
 | Where am I | Location on a map, with the address and speed | A place or a route set on the Location tab |
+| GraphQL orders, profile, buy | POST to one GraphQL address | Errors inside a 200 answer, a partial response: see [GraphQL](../android/README.md#graphql) |
 
 With no network, on a timeout and on a certificate error, the app shows a clear message and a "Retry" button.
 
 `-action` takes `products`, `search`, `login`, `checkout`, `http`, `image`, `error500`, `slow`, `burst`, `log`,
-`card-leak`, `card` or `location`: handy for recording videos.
+`card-leak`, `card`, `location`, `gql-orders`, `gql-profile` or `gql-buy`: handy for recording videos.
 
 ## The same extras as on Android
 
-My orders (a screen without a backend, for stubs), Mixpanel analytics with bugs to find against a tracking plan,
+My orders (a screen without a backend, for stubs), the GraphQL buttons with their bugs, Mixpanel analytics with bugs to find against a tracking plan,
 Russian and German translations, deep links (`phonescope-practice://orders`, `phonescope-practice://product/5`),
 an order notification, and the dark mode and large font bugs work the same way as in the Android app: see
 [`android/README.md`](../android/README.md). The stubs file and the tracking plan are shared:
-`stubs/orders.json` and `analytics/tracking-plan.csv`. `-action orders` opens the orders at
+`stubs/orders.json`, `stubs/graphql.json` and `analytics/tracking-plan.csv`. `-action orders` opens the orders at
 launch. On an iPhone, Phonescope switches the app's language; dark mode, font size, deep links and notifications
 work in the simulator.

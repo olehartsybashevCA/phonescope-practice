@@ -46,6 +46,9 @@ struct ContentView: View {
                         button("Card (no leak)") { path.append(.card(leak: false)) }
                         button("Where am I") { path.append(.location) }
                         button("My orders", model.orders)
+                        button("GraphQL orders", model.gqlOrders)
+                        button("GraphQL profile", model.gqlProfile)
+                        button("GraphQL buy", model.gqlBuy)
                     }
                     .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12))
                     StatusBar(status: model.status, canRetry: model.canRetry, retry: model.retry)
@@ -100,6 +103,9 @@ struct ContentView: View {
         case "card": path.append(.card(leak: false))
         case "location": path.append(.location)
         case "orders": model.orders()
+        case "gql-orders": model.gqlOrders()
+        case "gql-profile": model.gqlProfile()
+        case "gql-buy": model.gqlBuy()
         default: log.error("Unknown -action \(args[i + 1], privacy: .public)")
         }
     }

@@ -8,8 +8,9 @@ import UserNotifications
 enum Orders {
     static let url = "https://api.demo-shop.test/v1/orders"
 
+    /// GraphQL writes statuses in capitals (ON_THE_WAY), the REST stub in small letters.
     static func status(_ raw: String) -> String {
-        switch raw {
+        switch raw.lowercased() {
         case "new": return "New"
         case "on_the_way": return "On the way"
         case "delivered": return "Delivered"
@@ -17,6 +18,40 @@ enum Orders {
         default: return raw  // an unknown status is shown as is
         }
     }
+
+    /// One order as a list row. The id is a number in the REST stub and text in GraphQL.
+    static func row(_ o: [String: Any]) -> Row {
+        let id = (o["id"] as? Int).map(String.init) ?? (o["id"] as? String ?? "0")
+        let total = String(format: "%.2f", (o["total"] as? NSNumber)?.doubleValue ?? 0)
+        let eta = o["eta"] as? String ?? ""
+        return Row(title: "#\(id) · \(status(o["status"] as? String ?? "?")) · $\(total)",
+                   subtitle: "\(o["title"] ?? "") · \(o["items"] ?? 0) items" + (eta.isEmpty ? "" : " · \(eta)"))
+    }
+}
+
+/// The app's own GraphQL server (the server/ folder of the repository). One address for every request:
+/// what is asked is in the body, not in the URL.
+enum GraphQL {
+    static let url = "https://practice.phonescope.app/graphql"
+    static let orders = """
+        query GetOrders($first: Int!) {
+          orders(first: $first) { id title status total items eta }
+          recommendations { id title price }
+        }
+        """
+    static let profile = """
+        query GetProfile {
+          me { id name email loyaltyPoints }
+        }
+        """
+    static let placeOrder = """
+        mutation PlaceOrder($input: PlaceOrderInput!) {
+          placeOrder(input: $input) {
+            order { id title status total }
+            pointsEarned
+          }
+        }
+        """
 }
 
 /// Mixpanel events with a made-up project token: Mixpanel drops them, Phonescope's Analytics tab reads them.
@@ -34,7 +69,7 @@ enum Analytics {
             "distinct_id": deviceId,
             "time": Int(Date().timeIntervalSince1970 * 1000),
             "$os": "iOS",
-            "app_version": "1.0",
+            "app_version": "1.1",
         ]
         all.merge(props) { _, new in new }
         guard let json = try? JSONSerialization.data(withJSONObject: [["event": event, "properties": all]]) else { return }
@@ -59,6 +94,7 @@ enum L10n {
         "Card (no leak)": "Карточка (без утечки)", "Where am I": "Где я",
         "Tap a button to send a request": "Нажмите кнопку, чтобы отправить запрос",
         "Nothing found": "Ничего не найдено", "Retry": "Повторить",
+        "GraphQL orders": "GraphQL: заказы", "GraphQL profile": "GraphQL: профиль", "GraphQL buy": "GraphQL: покупка",
     ]
     private static let de: [String: String] = [
         "Products": "Produkte", "Search": "Suche", "Login": "Anmelden", "Profile": "Profil", "Checkout": "Bezahlen",
@@ -67,6 +103,7 @@ enum L10n {
         "Card (no leak)": "Karte (ohne Speicherleck)", "My orders": "Meine Bestellungen", "Where am I": "Wo bin ich",
         "Tap a button to send a request": "Tippe auf eine Schaltfläche, um eine Anfrage zu senden",
         "Nothing found": "Nichts gefunden", "Retry": "Wiederholen",
+        "GraphQL orders": "GraphQL: Bestellungen", "GraphQL profile": "GraphQL: Profil", "GraphQL buy": "GraphQL: Kauf",
     ]
 
     /// The language the app runs in: Phonescope sets it with -AppleLanguages, Info.plist lists the supported ones.

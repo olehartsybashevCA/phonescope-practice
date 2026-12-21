@@ -157,12 +157,8 @@ final class DemoModel: ObservableObject {
                 }
                 guard let list = try r.json()["orders"] as? [[String: Any]] else { throw DemoError.unexpected("no orders list") }
                 rows = list.map { o in
-                    let id = o["id"] as? Int ?? 0
-                    if o["status"] as? String == "on_the_way" { OrderNotification.onTheWay(id) }
-                    let total = String(format: "%.2f", (o["total"] as? NSNumber)?.doubleValue ?? 0)
-                    let eta = o["eta"] as? String ?? ""
-                    return Row(title: "#\(id) · \(Orders.status(o["status"] as? String ?? "?")) · $\(total)",
-                               subtitle: "\(o["title"] ?? "") · \(o["items"] ?? 0) items" + (eta.isEmpty ? "" : " · \(eta)"))
+                    if o["status"] as? String == "on_the_way" { OrderNotification.onTheWay(o["id"] as? Int ?? 0) }
+                    return Orders.row(o)
                 }
                 empty = rows.isEmpty
                 emptyText = "No orders yet. Your first order will show up here"
@@ -174,6 +170,72 @@ final class DemoModel: ObservableObject {
                           + "stubs/orders.json from github.com/olehartsybashevCA/phonescope-practice, or create a stub for this address.")
             } catch {
                 status = .failed(Network.explain(error))
+            }
+        }
+    }
+
+    // MARK: GraphQL
+
+    private func graphql(_ again: @escaping () -> Void, _ name: String, _ query: String, _ variables: [String: Any] = [:],
+                         ok: @escaping (Response) throws -> Void) {
+        run(again, "POST", GraphQL.url, json: ["operationName": name, "query": query, "variables": variables], ok: ok)
+    }
+
+    /// Orders and recommendations in one request. Two bugs are left in on purpose, see the comments.
+    func gqlOrders() {
+        graphql(gqlOrders, "GetOrders", GraphQL.orders, ["first": 20]) { r in
+            self.rows = []
+            var rows: [Row] = []
+            // bug left in on purpose: "errors" is never read, so a failed request looks like "no orders"
+            if let data = try r.json()["data"] as? [String: Any] {
+                guard let orders = data["orders"] as? [[String: Any]] else { throw DemoError.unexpected("no orders list") }
+                rows = orders.map(Orders.row)
+                // bug left in on purpose: the schema lets recommendations be null, and then this line throws
+                // and the orders that did arrive are not shown either
+                guard let recs = data["recommendations"] as? [[String: Any]] else {
+                    throw DemoError.unexpected("no recommendations list")
+                }
+                rows += recs.map { Row(title: "Recommended: \($0["title"] ?? "?")", subtitle: "$\($0["price"] ?? "?")") }
+            }
+            self.rows = rows
+            self.empty = rows.isEmpty
+            self.emptyText = "No orders yet. Your first order will show up here"
+        }
+    }
+
+    /// The profile reads "errors" the way every GraphQL screen should: compare it with the orders.
+    func gqlProfile() {
+        graphql(gqlProfile, "GetProfile", GraphQL.profile) { r in
+            let answer = try r.json()
+            if let error = (answer["errors"] as? [[String: Any]])?.first {
+                self.rows = []
+                if (error["extensions"] as? [String: Any])?["code"] as? String == "UNAUTHENTICATED" {
+                    self.status = .failed("Session expired")
+                    self.askLogin = true
+                } else {
+                    self.status = .failed("Couldn't load your profile: \(error["message"] as? String ?? "unknown error")")
+                }
+                throw DemoError.handled
+            }
+            guard let me = (answer["data"] as? [String: Any])?["me"] as? [String: Any] else {
+                throw DemoError.unexpected("no profile")
+            }
+            self.showLines("\(me["name"] ?? "") · \(me["email"] ?? "")", "\(me["loyaltyPoints"] as? Int ?? 0) loyalty points")
+        }
+    }
+
+    /// A mutation. Two bugs are left in on purpose, see the comments.
+    func gqlBuy() {
+        // bug left in on purpose: the schema wants a number (Int!), this is text
+        let input: [String: Any] = ["productId": "p-2", "quantity": "2", "promoCode": "WELCOME"]
+        graphql(gqlBuy, "PlaceOrder", GraphQL.placeOrder, ["input": input]) { r in
+            // bug left in on purpose: success is assumed, "errors" is never read
+            let placed = ((try? r.json())?["data"] as? [String: Any])?["placeOrder"] as? [String: Any]
+            if let placed, let order = placed["order"] as? [String: Any] {
+                self.showLines("Order placed", "#\(order["id"] ?? "") · \(order["title"] ?? "") · $\(order["total"] ?? "")\n"
+                               + "+\(placed["pointsEarned"] ?? 0) loyalty points")
+            } else {
+                self.showLines("Order placed", "Thank you! We'll email you the details.")
             }
         }
     }
@@ -235,6 +297,8 @@ final class DemoModel: ObservableObject {
                     do {
                         try ok(r)
                         status = .ok("\(r.code) · \(r.ms) ms · \(r.body.count) bytes")
+                    } catch DemoError.handled {
+                        log.warning("The server reported an error inside its answer from \(url, privacy: .public)")
                     } catch {
                         log.error("Bad response from \(url, privacy: .public): \(error.localizedDescription, privacy: .public)")
                         status = .failed("Unexpected response: \(error.localizedDescription)")

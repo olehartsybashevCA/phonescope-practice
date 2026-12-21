@@ -35,6 +35,8 @@ struct Response {
 
 enum DemoError: LocalizedError {
     case unexpected(String)
+    /// The screen has already shown its own error: an answer with code 200 can still be a failure
+    case handled
     var errorDescription: String? {
         if case .unexpected(let text) = self { return text }
         return nil

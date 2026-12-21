@@ -64,11 +64,13 @@ import javax.net.ssl.SSLException;
 
 /**
  * Dummy app for practicing with Phonescope: each button sends its own request and honestly shows the result.
- * Data comes from the public test APIs dummyjson.com and httpbin.org.
+ * Data comes from the public test APIs dummyjson.com and httpbin.org, and from the app's own GraphQL server
+ * (the server/ folder of this repository).
  *
  * It also gives Phonescope's other features something to find. Bugs left in on purpose (see README):
  * analytics events with a typo, a missing parameter and a duplicate; list titles invisible in dark mode;
- * buttons that clip text with a large font; one label not translated into Russian.
+ * buttons that clip text with a large font; one label not translated into Russian; GraphQL answers whose
+ * "errors" are never read.
  */
 public final class MainActivity extends Activity {
     private static final String TAG = "PhonescopePractice";
@@ -76,6 +78,8 @@ public final class MainActivity extends Activity {
     private static final String BIN = "httpbin.org";
     /** The orders backend is not written yet: the .test domain never resolves, so only a Phonescope stub answers. */
     private static final String ORDERS = "https://api.demo-shop.test/v1/orders";
+    /** One address for every GraphQL request: what is asked is in the body, not in the URL. */
+    private static final String GRAPHQL = "https://practice.phonescope.app/graphql";
     private static final int TIMEOUT_MS = 15_000;
     /** Analytics go to Mixpanel's public ingestion API with a made-up project token: Phonescope reads the events. */
     private static final String MIXPANEL = "https://api.mixpanel.com/track";
@@ -140,6 +144,9 @@ public final class MainActivity extends Activity {
         addButton(grid, tr("Card (leak)"), () -> details(true));
         addButton(grid, tr("Card (no leak)"), () -> details(false));
         addButton(grid, tr("My orders"), this::orders);
+        addButton(grid, tr("GraphQL orders"), this::gqlOrders);
+        addButton(grid, tr("GraphQL profile"), this::gqlProfile);
+        addButton(grid, tr("GraphQL buy"), this::gqlBuy);
         addButton(grid, tr("Long list"), this::longList);
         addButton(grid, tr(prefs.getBoolean("slow_start", false) ? "Slow start: on" : "Slow start: off"), this::toggleSlowStart);
         root.addView(grid);
@@ -217,6 +224,9 @@ public final class MainActivity extends Activity {
             case "card-leak": details(true); break;
             case "card": details(false); break;
             case "orders": orders(); break;
+            case "gql-orders": gqlOrders(); break;
+            case "gql-profile": gqlProfile(); break;
+            case "gql-buy": gqlBuy(); break;
             case "long-list": longList(); break;
             default: Log.e(TAG, "Unknown action " + action);
         }
@@ -443,22 +453,127 @@ public final class MainActivity extends Activity {
         items.clear();
         for (int i = 0; i < arr.length(); i++) {
             JSONObject o = arr.getJSONObject(i);
-            String status;
-            switch (o.optString("status")) {
-                case "new": status = "New"; break;
-                case "on_the_way": status = "On the way"; break;
-                case "delivered": status = "Delivered"; break;
-                case "cancelled": status = "Cancelled"; break;
-                default: status = o.optString("status", "?");  // an unknown status is shown as is
-            }
-            String eta = o.optString("eta");
             if ("on_the_way".equals(o.optString("status"))) notifyOnTheWay(o.optInt("id"));
-            items.add(new Item("#" + o.optInt("id") + " · " + status + " · $" + String.format(java.util.Locale.US, "%.2f", o.optDouble("total")),
-                    o.optString("title") + " · " + o.optInt("items") + " items" + (eta.isEmpty() ? "" : " · " + eta)));
+            items.add(orderRow(o));
         }
+        showOrderList();
+    }
+
+    /** One order as a list row. GraphQL writes statuses in capitals (ON_THE_WAY), the REST stub in small letters. */
+    private static Item orderRow(JSONObject o) {
+        String status;
+        switch (o.optString("status").toLowerCase(java.util.Locale.US)) {
+            case "new": status = "New"; break;
+            case "on_the_way": status = "On the way"; break;
+            case "delivered": status = "Delivered"; break;
+            case "cancelled": status = "Cancelled"; break;
+            default: status = o.optString("status", "?");  // an unknown status is shown as is
+        }
+        String eta = o.isNull("eta") ? "" : o.optString("eta");
+        return new Item("#" + o.optInt("id") + " · " + status + " · $" + String.format(java.util.Locale.US, "%.2f", o.optDouble("total")),
+                o.optString("title") + " · " + o.optInt("items") + " items" + (eta.isEmpty() ? "" : " · " + eta));
+    }
+
+    private void showOrderList() {
         empty.setText(items.isEmpty() ? "No orders yet. Your first order will show up here" : "Nothing found");
         empty.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
         adapter.notifyDataSetChanged();
+    }
+
+    // ---------- GraphQL ----------
+
+    private void graphql(Runnable again, String name, String query, JSONObject variables, OnOk ok) {
+        try {
+            JSONObject body = new JSONObject().put("operationName", name).put("query", query).put("variables", variables);
+            run(again, "POST", GRAPHQL, body.toString(), ok);
+        } catch (Exception e) {
+            fail(e.toString());
+        }
+    }
+
+    /** The first of the errors a GraphQL server puts inside a 200 answer, or null when there are none. */
+    private static JSONObject graphqlError(JSONObject answer) {
+        JSONArray errors = answer.optJSONArray("errors");
+        return errors == null || errors.length() == 0 ? null : errors.optJSONObject(0);
+    }
+
+    /** Orders and recommendations in one request. Two bugs are left in on purpose, see the comments. */
+    private void gqlOrders() {
+        try {
+            graphql(this::gqlOrders, "GetOrders",
+                    "query GetOrders($first: Int!) {\n  orders(first: $first) { id title status total items eta }\n"
+                            + "  recommendations { id title price }\n}",
+                    new JSONObject().put("first", 20), r -> {
+                        items.clear();
+                        adapter.notifyDataSetChanged();
+                        List<Item> rows = new ArrayList<>();
+                        // bug left in on purpose: "errors" is never read, so a failed request looks like "no orders"
+                        JSONObject data = new JSONObject(r.text()).optJSONObject("data");
+                        if (data != null) {
+                            JSONArray orders = data.getJSONArray("orders");
+                            for (int i = 0; i < orders.length(); i++) rows.add(orderRow(orders.getJSONObject(i)));
+                            // bug left in on purpose: the schema lets recommendations be null, and then this line
+                            // throws and the orders that did arrive are not shown either
+                            JSONArray recs = data.getJSONArray("recommendations");
+                            for (int i = 0; i < recs.length(); i++) {
+                                JSONObject p = recs.getJSONObject(i);
+                                rows.add(new Item("Recommended: " + p.optString("title"), "$" + p.optString("price")));
+                            }
+                        }
+                        items.addAll(rows);
+                        showOrderList();
+                    });
+        } catch (Exception e) {
+            fail(e.toString());
+        }
+    }
+
+    /** The profile reads "errors" the way every GraphQL screen should: compare it with the orders. */
+    private void gqlProfile() {
+        graphql(this::gqlProfile, "GetProfile", "query GetProfile {\n  me { id name email loyaltyPoints }\n}",
+                new JSONObject(), r -> {
+                    JSONObject answer = new JSONObject(r.text());
+                    JSONObject error = graphqlError(answer);
+                    if (error != null) {
+                        JSONObject ext = error.optJSONObject("extensions");
+                        if (ext != null && "UNAUTHENTICATED".equals(ext.optString("code"))) {
+                            fail("Session expired");
+                            askLogin();
+                        } else {
+                            fail("Couldn't load your profile: " + error.optString("message", "unknown error"));
+                        }
+                        items.clear();
+                        adapter.notifyDataSetChanged();
+                        throw new Handled();
+                    }
+                    JSONObject me = answer.getJSONObject("data").getJSONObject("me");
+                    showLines(me.optString("name") + " · " + me.optString("email"),
+                            me.optInt("loyaltyPoints") + " loyalty points");
+                });
+    }
+
+    /** A mutation. Two bugs are left in on purpose, see the comments. */
+    private void gqlBuy() {
+        try {
+            JSONObject input = new JSONObject()
+                    .put("productId", "p-2")
+                    .put("quantity", "2")  // bug left in on purpose: the schema wants a number (Int!), this is text
+                    .put("promoCode", "WELCOME");
+            graphql(this::gqlBuy, "PlaceOrder",
+                    "mutation PlaceOrder($input: PlaceOrderInput!) {\n  placeOrder(input: $input) {\n"
+                            + "    order { id title status total }\n    pointsEarned\n  }\n}",
+                    new JSONObject().put("input", input), r -> {
+                        // bug left in on purpose: success is assumed, "errors" is never read
+                        JSONObject data = new JSONObject(r.text()).optJSONObject("data");
+                        JSONObject placed = data == null ? null : data.optJSONObject("placeOrder");
+                        JSONObject order = placed == null ? null : placed.optJSONObject("order");
+                        showLines("Order placed", order == null ? "Thank you! We'll email you the details."
+                                : "#" + order.optString("id") + " · " + order.optString("title") + " · $" + order.optString("total")
+                                        + "\n+" + placed.optInt("pointsEarned") + " loyalty points");
+                    });
+        } catch (Exception e) {
+            fail(e.toString());
+        }
     }
 
     /** 500 rows that take a while to draw: scroll it and run Phonescope's smoothness check. */
@@ -516,7 +631,7 @@ public final class MainActivity extends Activity {
                     .put("distinct_id", deviceId)
                     .put("time", System.currentTimeMillis())
                     .put("$os", "Android")
-                    .put("app_version", "1.0");
+                    .put("app_version", "1.1");
             for (int i = 0; i + 1 < kv.length; i += 2) props.put((String) kv[i], kv[i + 1]);
             JSONArray batch = new JSONArray().put(new JSONObject().put("event", event).put("properties", props));
             String data = Base64.encodeToString(batch.toString().getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP);
@@ -535,7 +650,7 @@ public final class MainActivity extends Activity {
             c.setConnectTimeout(TIMEOUT_MS);
             c.setReadTimeout(TIMEOUT_MS);
             c.setDoOutput(true);
-            c.setRequestProperty("User-Agent", "PhonescopePractice/1.0 (Android " + Build.VERSION.RELEASE + ")");
+            c.setRequestProperty("User-Agent", "PhonescopePractice/1.1 (Android " + Build.VERSION.RELEASE + ")");
             c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
             try (OutputStream out = c.getOutputStream()) {
                 out.write(body.getBytes(StandardCharsets.UTF_8));
@@ -563,6 +678,8 @@ public final class MainActivity extends Activity {
                 {"Long list", "Длинный список"}, {"Slow start: on", "Медленный старт: вкл"},
                 {"Slow start: off", "Медленный старт: выкл"}, {"Tap a button to send a request", "Нажмите кнопку, чтобы отправить запрос"},
                 {"Nothing found", "Ничего не найдено"}, {"Retry", "Повторить"},
+                {"GraphQL orders", "GraphQL: заказы"}, {"GraphQL profile", "GraphQL: профиль"},
+                {"GraphQL buy", "GraphQL: покупка"},
         };
         String[][] de = {
                 {"Products", "Produkte"}, {"Search", "Suche"}, {"Login", "Anmelden"}, {"Profile", "Profil"},
@@ -573,6 +690,8 @@ public final class MainActivity extends Activity {
                 {"Slow start: on", "Langsamer Start: an"}, {"Slow start: off", "Langsamer Start: aus"},
                 {"Tap a button to send a request", "Tippe auf eine Schaltfläche, um eine Anfrage zu senden"},
                 {"Nothing found", "Nichts gefunden"}, {"Retry", "Wiederholen"},
+                {"GraphQL orders", "GraphQL: Bestellungen"}, {"GraphQL profile", "GraphQL: Profil"},
+                {"GraphQL buy", "GraphQL: Kauf"},
         };
         TR.put("ru", toMap(ru));
         TR.put("de", toMap(de));
@@ -614,6 +733,9 @@ public final class MainActivity extends Activity {
 
     interface OnOk { void handle(Result r) throws Exception; }
 
+    /** Thrown by a handler that has already shown its own error: an answer with code 200 can still be a failure. */
+    static final class Handled extends Exception {}
+
     private void run(Runnable again, String method, String url, String body, OnOk ok) {
         lastAction = again;
         busy(method + " " + url);
@@ -633,6 +755,8 @@ public final class MainActivity extends Activity {
                     try {
                         ok.handle(r);
                         done(r.code + " · " + r.ms + " ms · " + r.body.length + " bytes");
+                    } catch (Handled e) {
+                        Log.w(TAG, "The server reported an error inside its answer from " + url);
                     } catch (Exception e) {
                         Log.e(TAG, "Bad response from " + url, e);
                         fail("Unexpected response: " + e.getMessage());
@@ -651,7 +775,7 @@ public final class MainActivity extends Activity {
             c.setRequestMethod(method);
             c.setConnectTimeout(TIMEOUT_MS);
             c.setReadTimeout(TIMEOUT_MS);
-            c.setRequestProperty("User-Agent", "PhonescopePractice/1.0 (Android " + Build.VERSION.RELEASE + ")");
+            c.setRequestProperty("User-Agent", "PhonescopePractice/1.1 (Android " + Build.VERSION.RELEASE + ")");
             c.setRequestProperty("Accept", "application/json");
             c.setRequestProperty("X-Request-Id", UUID.randomUUID().toString());
             if (token != null && url.startsWith(API)) c.setRequestProperty("Authorization", "Bearer " + token);
