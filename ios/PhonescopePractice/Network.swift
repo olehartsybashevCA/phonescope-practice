@@ -1,8 +1,8 @@
 import Foundation
 import os
 
-/// The app's log: visible in Phonescope's Logs tab for the "PhonescopePractice" process.
-let log = Logger(subsystem: "app.phonescope.practice", category: "PhonescopePractice")
+/// The app's log: visible in Wiresay's Logs tab for the "WiresayPractice" process.
+let log = Logger(subsystem: "app.phonescope.practice", category: "WiresayPractice")
 
 /// Public test services, the same as in the Android demo.
 enum API {
@@ -43,7 +43,7 @@ enum DemoError: LocalizedError {
     }
 }
 
-/// Sends requests the plain way, with URLSession: Phonescope sees them through the Wi-Fi proxy.
+/// Sends requests the plain way, with URLSession: Wiresay sees them through the Wi-Fi proxy.
 final class Network {
     static let shared = Network()
     var token: String?

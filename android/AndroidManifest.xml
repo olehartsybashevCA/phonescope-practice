@@ -6,7 +6,7 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
-        android:label="Phonescope Practice"
+        android:label="Wiresay Practice"
         android:icon="@mipmap/ic_launcher"
         android:networkSecurityConfig="@xml/network_security_config"
         android:supportsRtl="true"
@@ -20,11 +20,12 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Deep links: phonescope-practice://orders, phonescope-practice://product/5 -->
+            <!-- Deep links: wiresay-practice://orders, wiresay-practice://product/5 (phonescope-practice:// works too, for older links) -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="wiresay-practice" />
                 <data android:scheme="phonescope-practice" />
             </intent-filter>
         </activity>

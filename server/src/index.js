@@ -1,4 +1,4 @@
-// The GraphQL server of the Phonescope Practice apps: a small shop with orders, a profile and recommendations.
+// The GraphQL server of the Wiresay Practice apps: a small shop with orders, a profile and recommendations.
 //   POST /graphql   {"query": "...", "variables": {...}, "operationName": "..."}, or a list of those
 //   GET  /graphql?query=...&variables=...
 // It keeps nothing: every visitor sees the same orders, and a placed order is answered but not saved.
@@ -108,11 +108,11 @@ const root = {
   },
 };
 
-const HELP = `Phonescope Practice: the GraphQL server of the practice apps.
+const HELP = `Wiresay Practice: the GraphQL server of the practice apps.
 
 POST /graphql with {"query": "{ orders { id title status } }"}
 
-Apps and tasks: https://phonescope.app/learn/practice-app
+Apps and tasks: https://wiresay.com/learn/practice-app
 Source: https://github.com/olehartsybashevCA/phonescope-practice
 `;
 

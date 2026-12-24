@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A product card with a deliberate memory leak, for trying Phonescope's leak check.
+ * A product card with a deliberate memory leak, for trying Wiresay's leak check.
  *
  * The classic mistake: the screen subscribes to an app-wide list of listeners and never unsubscribes.
  * The static list keeps the closed screen alive, and with it its 4 MB "photo", so every open-and-back
@@ -62,7 +62,7 @@ public final class DetailsActivity extends Activity {
         back.setOnClickListener(v -> finish());
         root.addView(back);
         setContentView(root);
-        Log.i("PhonescopePractice", "Details opened, leak=" + leak + ", kept=" + CART_LISTENERS.size());
+        Log.i("WiresayPractice", "Details opened, leak=" + leak + ", kept=" + CART_LISTENERS.size());
     }
 
     @Override

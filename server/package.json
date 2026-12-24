@@ -2,7 +2,7 @@
   "name": "phonescope-practice-server",
   "private": true,
   "type": "module",
-  "description": "The GraphQL server the Phonescope Practice apps talk to, as a Cloudflare Worker",
+  "description": "The GraphQL server the Wiresay Practice apps talk to, as a Cloudflare Worker",
   "scripts": {
     "test": "node --test test/",
     "dev": "wrangler dev",

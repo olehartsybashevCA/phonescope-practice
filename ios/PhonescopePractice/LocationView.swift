@@ -2,7 +2,7 @@ import CoreLocation
 import MapKit
 import SwiftUI
 
-/// Where the phone thinks it is: change the location in Phonescope and watch this screen follow.
+/// Where the phone thinks it is: change the location in Wiresay and watch this screen follow.
 @MainActor
 final class Locator: NSObject, ObservableObject, CLLocationManagerDelegate {
     @Published var location: CLLocation?
@@ -67,7 +67,7 @@ struct LocationView: View {
             .mapControls { MapUserLocationButton() }
             VStack(alignment: .leading, spacing: 6) {
                 if locator.denied {
-                    Text("Location access is off. Turn it on in Settings → Privacy → Location Services → Phonescope Practice.")
+                    Text("Location access is off. Turn it on in Settings → Privacy → Location Services → Wiresay Practice.")
                         .foregroundStyle(.red)
                 } else if let l = locator.location {
                     Text(locator.address.isEmpty ? "Locating the address…" : locator.address).font(.headline)

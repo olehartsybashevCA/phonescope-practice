@@ -62,7 +62,7 @@ struct ContentView: View {
                     }
                 }
             }
-            .navigationTitle("Phonescope Practice")
+            .navigationTitle("Wiresay Practice")
             .navigationDestination(for: Screen.self) { screen in
                 switch screen {
                 case .card(let leak): CardView(leak: leak)

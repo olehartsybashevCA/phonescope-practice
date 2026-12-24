@@ -6,7 +6,7 @@
       "name": "GraphQL: orders",
       "enabled": false,
       "method": "POST",
-      "host": "practice.phonescope.app",
+      "host": "practice.wiresay.com",
       "path": "/graphql",
       "operation": "GetOrders",
       "variants": [
@@ -58,7 +58,7 @@
       "name": "GraphQL: profile",
       "enabled": false,
       "method": "POST",
-      "host": "practice.phonescope.app",
+      "host": "practice.wiresay.com",
       "path": "/graphql",
       "operation": "GetProfile",
       "variants": [

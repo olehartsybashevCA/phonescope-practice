@@ -4,7 +4,7 @@ import UserNotifications
 // The same extras as the Android app (android/): analytics with bugs to find against a tracking plan,
 // translations with one label left in English, and an order notification. See README.
 
-/// The orders backend is not written yet: the .test domain never resolves, so only a Phonescope stub answers.
+/// The orders backend is not written yet: the .test domain never resolves, so only a Wiresay stub answers.
 enum Orders {
     static let url = "https://api.demo-shop.test/v1/orders"
 
@@ -32,7 +32,7 @@ enum Orders {
 /// The app's own GraphQL server (the server/ folder of the repository). One address for every request:
 /// what is asked is in the body, not in the URL.
 enum GraphQL {
-    static let url = "https://practice.phonescope.app/graphql"
+    static let url = "https://practice.wiresay.com/graphql"
     static let orders = """
         query GetOrders($first: Int!) {
           orders(first: $first) { id title status total items eta }
@@ -54,7 +54,7 @@ enum GraphQL {
         """
 }
 
-/// Mixpanel events with a made-up project token: Mixpanel drops them, Phonescope's Analytics tab reads them.
+/// Mixpanel events with a made-up project token: Mixpanel drops them, Wiresay's Analytics tab reads them.
 enum Analytics {
     private static let deviceId: String = {
         if let id = UserDefaults.standard.string(forKey: "device_id") { return id }
@@ -69,7 +69,7 @@ enum Analytics {
             "distinct_id": deviceId,
             "time": Int(Date().timeIntervalSince1970 * 1000),
             "$os": "iOS",
-            "app_version": "1.1",
+            "app_version": "1.2",
         ]
         all.merge(props) { _, new in new }
         guard let json = try? JSONSerialization.data(withJSONObject: [["event": event, "properties": all]]) else { return }
@@ -85,7 +85,7 @@ enum Analytics {
     }
 }
 
-/// Translations for Phonescope's app language check. "My orders" is left untranslated in Russian on purpose.
+/// Translations for Wiresay's app language check. "My orders" is left untranslated in Russian on purpose.
 enum L10n {
     private static let ru: [String: String] = [
         "Products": "Товары", "Search": "Поиск", "Login": "Вход", "Profile": "Профиль", "Checkout": "Оплата",
@@ -106,7 +106,7 @@ enum L10n {
         "GraphQL orders": "GraphQL: Bestellungen", "GraphQL profile": "GraphQL: Profil", "GraphQL buy": "GraphQL: Kauf",
     ]
 
-    /// The language the app runs in: Phonescope sets it with -AppleLanguages, Info.plist lists the supported ones.
+    /// The language the app runs in: Wiresay sets it with -AppleLanguages, Info.plist lists the supported ones.
     static func tr(_ en: String) -> String {
         let lang = String((Bundle.main.preferredLocalizations.first ?? "en").prefix(2))
         return (lang == "ru" ? ru : lang == "de" ? de : [:])[en] ?? en

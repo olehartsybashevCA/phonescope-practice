@@ -1,6 +1,6 @@
-# Phonescope Practice for iPhone
+# Wiresay Practice for iPhone
 
-A dummy app for testing Phonescope on iPhone: the twin of [`android/`](../android) for Android, with the same
+A dummy app for testing Wiresay on iPhone: the twin of [`android/`](../android) for Android, with the same
 buttons. SwiftUI, iOS 17+, no dependencies. Data comes from dummyjson.com and httpbin.org, and from the app's
 own GraphQL server.
 
@@ -14,9 +14,9 @@ For the iPhone, Xcode must know your Apple account (Xcode → Settings → Accou
 automatic signing. Or open `PhonescopePractice.xcodeproj`, pick your team under Signing & Capabilities and press Run.
 On the iPhone, Developer Mode must be on.
 
-The app sends its requests with URLSession, so Phonescope sees them through the Wi-Fi proxy once the certificate
+The app sends its requests with URLSession, so Wiresay sees them through the Wi-Fi proxy once the certificate
 is trusted. Plain HTTP is allowed on purpose (App Transport Security is off). The log is written with `Logger`
-(subsystem `app.phonescope.practice`) and shows up in the Logs tab for the process **PhonescopePractice**.
+(subsystem `app.phonescope.practice`) and shows up in the Logs tab for the process **WiresayPractice**.
 
 | Button | What it sends | What to check |
 | --- | --- | --- |
@@ -42,9 +42,9 @@ With no network, on a timeout and on a certificate error, the app shows a clear 
 ## The same extras as on Android
 
 My orders (a screen without a backend, for stubs), the GraphQL buttons with their bugs, Mixpanel analytics with bugs to find against a tracking plan,
-Russian and German translations, deep links (`phonescope-practice://orders`, `phonescope-practice://product/5`),
+Russian and German translations, deep links (`wiresay-practice://orders`, `wiresay-practice://product/5`; the former `phonescope-practice://` too),
 an order notification, and the dark mode and large font bugs work the same way as in the Android app: see
 [`android/README.md`](../android/README.md). The stubs file and the tracking plan are shared:
 `stubs/orders.json`, `stubs/graphql.json` and `analytics/tracking-plan.csv`. `-action orders` opens the orders at
-launch. On an iPhone, Phonescope switches the app's language; dark mode, font size, deep links and notifications
+launch. On an iPhone, Wiresay switches the app's language; dark mode, font size, deep links and notifications
 work in the simulator.

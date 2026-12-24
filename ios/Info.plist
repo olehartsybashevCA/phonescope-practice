@@ -8,7 +8,7 @@
 		<key>NSAllowsArbitraryLoads</key>
 		<true/>
 	</dict>
-	<!-- Deep links: phonescope-practice://orders, phonescope-practice://product/5 -->
+	<!-- Deep links: wiresay-practice://orders, wiresay-practice://product/5 (phonescope-practice:// works too, for older links) -->
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -16,11 +16,12 @@
 			<string>app.phonescope.practice</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
+				<string>wiresay-practice</string>
 				<string>phonescope-practice</string>
 			</array>
 		</dict>
 	</array>
-	<!-- Languages for Phonescope's app language check; Arabic and Hebrew turn the layout right to left -->
+	<!-- Languages for Wiresay's app language check; Arabic and Hebrew turn the layout right to left -->
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>en</string>
@@ -34,6 +35,6 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Shows where the phone thinks it is, to check a location set in Phonescope.</string>
+	<string>Shows where the phone thinks it is, to check a location set in Wiresay.</string>
 </dict>
 </plist>

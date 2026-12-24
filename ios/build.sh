@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds the dummy iOS app for testing Phonescope (the iPhone twin of ../android/).
+# Builds the dummy iOS app for testing Wiresay (the iPhone twin of ../android/).
 #   ./build.sh                     build, install and launch on the booted simulator
 #   TEAM=<team id> ./build.sh --device
 #                                  build, sign with your Apple Development certificate and install on the
@@ -31,13 +31,13 @@ PY
   xcodebuild -project PhonescopePractice.xcodeproj -scheme PhonescopePractice -configuration Debug -destination "id=$udid" \
     -derivedDataPath build -allowProvisioningUpdates -allowProvisioningDeviceRegistration DEVELOPMENT_TEAM="$TEAM" \
     build -quiet
-  app="build/Build/Products/Debug-iphoneos/PhonescopePractice.app"
+  app="build/Build/Products/Debug-iphoneos/WiresayPractice.app"
   xcrun devicectl device install app --device "$device" "$app"
   xcrun devicectl device process launch --device "$device" app.phonescope.practice ${args[@]+"${args[@]}"}
 else
   xcodebuild -project PhonescopePractice.xcodeproj -scheme PhonescopePractice -configuration Debug -destination "generic/platform=iOS Simulator" \
     -derivedDataPath build CODE_SIGNING_ALLOWED=NO build -quiet
-  app="build/Build/Products/Debug-iphonesimulator/PhonescopePractice.app"
+  app="build/Build/Products/Debug-iphonesimulator/WiresayPractice.app"
   xcrun simctl install booted "$app"
   xcrun simctl terminate booted app.phonescope.practice 2>/dev/null || true
   xcrun simctl launch booted app.phonescope.practice ${args[@]+"${args[@]}"}

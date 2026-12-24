@@ -3,7 +3,7 @@ import { test } from "node:test";
 import worker from "../src/index.js";
 
 const ask = async (body, init = {}) => {
-  const r = await worker.fetch(new Request("https://practice.phonescope.app/graphql", {
+  const r = await worker.fetch(new Request("https://practice.wiresay.com/graphql", {
     method: "POST", headers: { "Content-Type": "application/json" }, body: typeof body === "string" ? body : JSON.stringify(body), ...init,
   }), {});
   return [r.status, await r.json()];
@@ -47,7 +47,7 @@ test("a list of requests, GET and bad requests", async () => {
   assert.deepEqual(body.map((x) => Object.keys(x.data)), [["me"], ["orders"]]);
   assert.deepEqual(body[1].data.orders, [{ id: "1038" }]);
 
-  const get = await worker.fetch(new Request("https://practice.phonescope.app/graphql?query=" + encodeURIComponent("query One($id: ID!) { order(id: $id) { title } }") + "&variables=" + encodeURIComponent('{"id":"1031"}')), {});
+  const get = await worker.fetch(new Request("https://practice.wiresay.com/graphql?query=" + encodeURIComponent("query One($id: ID!) { order(id: $id) { title } }") + "&variables=" + encodeURIComponent('{"id":"1031"}')), {});
   assert.deepEqual(await get.json(), { data: { order: { title: "Desk lamp" } } });
 
   assert.equal((await ask("not json"))[0], 400);
@@ -56,12 +56,12 @@ test("a list of requests, GET and bad requests", async () => {
   assert.equal(status, 200);
   assert.equal(body.errors[0].extensions.code, "BAD_REQUEST");
   assert.equal((await ask("{}", { method: "PUT" }))[0], 405);
-  assert.equal((await worker.fetch(new Request("https://practice.phonescope.app/"), {})).status, 200);
-  assert.equal((await worker.fetch(new Request("https://practice.phonescope.app/x"), {})).status, 404);
+  assert.equal((await worker.fetch(new Request("https://practice.wiresay.com/"), {})).status, 200);
+  assert.equal((await worker.fetch(new Request("https://practice.wiresay.com/x"), {})).status, 404);
 });
 
 test("the limit answers 429", async () => {
   const env = { LIMIT: { limit: async () => ({ success: false }) } };
-  const r = await worker.fetch(new Request("https://practice.phonescope.app/graphql", { method: "POST", body: "{}", headers: { "CF-Connecting-IP": "1.2.3.4" } }), env);
+  const r = await worker.fetch(new Request("https://practice.wiresay.com/graphql", { method: "POST", body: "{}", headers: { "CF-Connecting-IP": "1.2.3.4" } }), env);
   assert.equal(r.status, 429);
 });

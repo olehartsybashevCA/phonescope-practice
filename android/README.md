@@ -1,6 +1,6 @@
-# Phonescope Practice
+# Wiresay Practice
 
-A dummy app for testing Phonescope on Android. No Gradle: `build.sh` calls the Android SDK tools directly.
+A dummy app for testing Wiresay on Android. No Gradle: `build.sh` calls the Android SDK tools directly.
 
 ```bash
 android/build.sh            # build/phonescope-practice.apk
@@ -38,9 +38,9 @@ A product with `"stock": 0` from a stub or a check is marked "Out of stock".
 ## My orders: a screen without a backend
 
 The orders screen is written, the server isn't: `api.demo-shop.test` never resolves (`.test` is a reserved domain).
-Without a stub the app says the orders server isn't ready yet. With one, Phonescope answers in its place.
+Without a stub the app says the orders server isn't ready yet. With one, Wiresay answers in its place.
 
-In Phonescope: **Stubs → Import** and pick `stubs/orders.json`. It has one stub with seven variants;
+In Wiresay: **Stubs → Import** and pick `stubs/orders.json`. It has one stub with seven variants;
 switch between them while you tap **My orders** again:
 
 | Variant | What the screen shows |
@@ -58,16 +58,16 @@ unknown status shown as the raw `awaiting_pickup`.
 
 ## GraphQL
 
-Three buttons talk to the app's own GraphQL server, `https://practice.phonescope.app/graphql` (its code is in
-[`server/`](../server)). Every request is a POST to that one address: what is asked is in the body. Phonescope
+Three buttons talk to the app's own GraphQL server, `https://practice.wiresay.com/graphql` (its code is in
+[`server/`](../server)). Every request is a POST to that one address: what is asked is in the body. Wiresay
 reads the operation out of it, so the three requests have their own names and their own checks and stubs.
-This needs a Phonescope newer than 0.1.4.
+This needs Wiresay, or Phonescope newer than 0.1.4.
 
 | Button | Operation | What to check |
 | --- | --- | --- |
 | GraphQL orders | `query GetOrders`: orders and recommendations | "Server is broken", "Partial response", "Empty response", "Lots of data" |
 | GraphQL profile | `query GetProfile` | "Session expired": the login dialog opens |
-| GraphQL buy | `mutation PlaceOrder` with a product, a quantity and a promo code | The warning on the request in Phonescope; "Edit and send" |
+| GraphQL buy | `mutation PlaceOrder` with a product, a quantity and a promo code | The warning on the request in Wiresay; "Edit and send" |
 
 A GraphQL server reports a failure inside an answer with code 200, in `errors`. The profile reads it, as every
 screen should. The other two don't, and four bugs are left in on purpose:
@@ -76,7 +76,7 @@ screen should. The other two don't, and four bugs are left in on purpose:
 - **GraphQL orders + "Partial response":** the recommendations come back as `null` with an error next to them, and
   the app shows "Unexpected response" instead of the orders that did arrive. The schema allows `null` there.
 - **GraphQL buy** sends the quantity as text (`"2"`) where the schema wants a number. The server refuses it, and
-  Phonescope marks the request: "Error inside the response".
+  Wiresay marks the request: "Error inside the response".
 - **GraphQL buy** says "Order placed" anyway. To prove the server is fine, use **Edit and send**, change
   `"quantity": "2"` to `"quantity": 2` in the variables and send: the order comes back.
 
@@ -87,7 +87,7 @@ in the file, so importing them doesn't replace the server until you turn one on.
 ## Analytics
 
 Every action sends a Mixpanel event to `api.mixpanel.com/track` with a made-up project token, so Mixpanel
-drops them, but Phonescope's **Analytics** tab reads them. Load the tracking plan
+drops them, but Wiresay's **Analytics** tab reads them. Load the tracking plan
 `analytics/tracking-plan.csv` there.
 
 | Action | Event |
@@ -101,7 +101,7 @@ drops them, but Phonescope's **Analytics** tab reads them. Load the tracking pla
 | My orders | `orders_viewed` |
 | A deep link | `deeplink_opened` |
 
-Bugs left in on purpose, and what Phonescope shows for them:
+Bugs left in on purpose, and what Wiresay shows for them:
 
 - `Search` instead of `search`: marked as a likely typo.
 - `add_to_cart` without `price` and `currency`: missing parameters.
@@ -115,6 +115,6 @@ Bugs left in on purpose, and what Phonescope shows for them:
 - **Large font:** buttons have a fixed height, so their text gets clipped.
 - **App language:** Russian and German translations; "My orders" is left in English in Russian, and the long
   German words don't fit the buttons. Arabic and Hebrew mirror the layout (`supportsRtl`).
-- **Deep links:** `phonescope-practice://orders` opens the orders, `phonescope-practice://product/5` a product.
+- **Deep links:** `wiresay-practice://orders` opens the orders, `wiresay-practice://product/5` a product. The former `phonescope-practice://` links work too.
 - **Permissions:** on Android 13+ the app asks to send notifications on first start; resetting permissions asks
   again. With the permission, an order "On the way" shows a notification.

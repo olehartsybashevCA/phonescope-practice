@@ -85,7 +85,7 @@ final class DemoModel: ObservableObject {
             "items": [["id": 1, "qty": 2]],
         ]
         run(checkout, "POST", "https://\(API.bin)/post", json: body) { r in
-            self.showLines("Order sent (secrets should be masked in Phonescope)", r.pretty)
+            self.showLines("Order sent (secrets should be masked in Wiresay)", r.pretty)
             // bug left in on purpose: a typo in the event name
             Analytics.track("purchse", ["order_id": 1001, "revenue": 29.98, "currency": "USD"])
         }
@@ -98,7 +98,7 @@ final class DemoModel: ObservableObject {
     }
 
     func image() {
-        run(image, "GET", "\(API.json)/image/400x200/008080/ffffff?text=Phonescope+Practice") { r in
+        run(image, "GET", "\(API.json)/image/400x200/008080/ffffff?text=Wiresay+Practice") { r in
             let picture = UIImage(data: r.body)
             let size = picture.map { "\(Int($0.size.width * $0.scale))×\(Int($0.size.height * $0.scale))" } ?? "?"
             self.rows = [Row(title: "Image \(size)", subtitle: "\(r.body.count) bytes", image: picture)]
@@ -142,7 +142,7 @@ final class DemoModel: ObservableObject {
     }
 
     /// The screen is ready, the server isn't: GET /v1/orders on a host that doesn't exist. With a stub in
-    /// Phonescope it shows the orders, an empty state, long names, unknown statuses and errors.
+    /// Wiresay it shows the orders, an empty state, long names, unknown statuses and errors.
     func orders() {
         lastAction = orders
         status = .busy("GET \(Orders.url)")
@@ -165,8 +165,8 @@ final class DemoModel: ObservableObject {
                 status = .ok("\(r.code) · \(r.ms) ms · \(rows.count) orders")
                 Analytics.track("orders_viewed", ["count": rows.count])
             } catch let error as URLError where error.code == .cannotFindHost {
-                status = .failed("The orders server isn't ready yet. Add a stub for api.demo-shop.test in Phonescope")
-                showLines("No backend", "GET \(Orders.url)\n\nThe host doesn't exist. Phonescope → Stubs → Import → "
+                status = .failed("The orders server isn't ready yet. Add a stub for api.demo-shop.test in Wiresay")
+                showLines("No backend", "GET \(Orders.url)\n\nThe host doesn't exist. Wiresay → Stubs → Import → "
                           + "stubs/orders.json from github.com/olehartsybashevCA/phonescope-practice, or create a stub for this address.")
             } catch {
                 status = .failed(Network.explain(error))
@@ -247,9 +247,9 @@ final class DemoModel: ObservableObject {
         status = .ok("Added to cart: \(row.title)")
     }
 
-    /// Deep links: phonescope-practice://orders opens the orders, phonescope-practice://product/5 a product.
+    /// Deep links: wiresay-practice://orders opens the orders, wiresay-practice://product/5 a product; the former phonescope-practice:// too.
     func open(_ url: URL) {
-        guard url.scheme == "phonescope-practice" else { return }
+        guard url.scheme == "wiresay-practice" || url.scheme == "phonescope-practice" else { return }
         Analytics.track("deeplink_opened", ["url": url.absoluteString])  // not in the tracking plan
         switch url.host {
         case "orders":
@@ -268,8 +268,8 @@ final class DemoModel: ObservableObject {
     func logError() {
         log.warning("Something looks odd: cart total is negative")
         log.error("Failed to parse response: Expected BEGIN_OBJECT but was STRING")
-        NSLog("PhonescopePractice: failed to parse response (NSLog copy for older log readers)")
-        status = .ok("Wrote a warning and an error to the log (process PhonescopePractice)")
+        NSLog("WiresayPractice: failed to parse response (NSLog copy for older log readers)")
+        status = .ok("Wrote a warning and an error to the log (process WiresayPractice)")
     }
 
     func crash() {

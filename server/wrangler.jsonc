@@ -1,10 +1,10 @@
-// The Practice apps' GraphQL server at practice.phonescope.app/graphql.
+// The Practice apps' GraphQL server at practice.wiresay.com/graphql. practice.phonescope.app stays for copies of 1.1.
 // Publish from this folder: npm install && npx wrangler deploy
 {
   "name": "phonescope-practice",
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
-  "routes": [{ "pattern": "practice.phonescope.app", "custom_domain": true }],
+  "routes": [{ "pattern": "practice.wiresay.com", "custom_domain": true }, { "pattern": "practice.phonescope.app", "custom_domain": true }],
   "workers_dev": false,
   // Per person (by IP): far above what a person taps, far below what would use up the free plan
   "ratelimits": [{ "name": "LIMIT", "namespace_id": "2001", "simple": { "limit": 120, "period": 60 } }]

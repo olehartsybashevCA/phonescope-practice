@@ -63,25 +63,25 @@ import java.util.concurrent.atomic.AtomicInteger;
 import javax.net.ssl.SSLException;
 
 /**
- * Dummy app for practicing with Phonescope: each button sends its own request and honestly shows the result.
+ * Dummy app for practicing with Wiresay: each button sends its own request and honestly shows the result.
  * Data comes from the public test APIs dummyjson.com and httpbin.org, and from the app's own GraphQL server
  * (the server/ folder of this repository).
  *
- * It also gives Phonescope's other features something to find. Bugs left in on purpose (see README):
+ * It also gives Wiresay's other features something to find. Bugs left in on purpose (see README):
  * analytics events with a typo, a missing parameter and a duplicate; list titles invisible in dark mode;
  * buttons that clip text with a large font; one label not translated into Russian; GraphQL answers whose
  * "errors" are never read.
  */
 public final class MainActivity extends Activity {
-    private static final String TAG = "PhonescopePractice";
+    private static final String TAG = "WiresayPractice";
     private static final String API = "https://dummyjson.com";
     private static final String BIN = "httpbin.org";
-    /** The orders backend is not written yet: the .test domain never resolves, so only a Phonescope stub answers. */
+    /** The orders backend is not written yet: the .test domain never resolves, so only a Wiresay stub answers. */
     private static final String ORDERS = "https://api.demo-shop.test/v1/orders";
     /** One address for every GraphQL request: what is asked is in the body, not in the URL. */
-    private static final String GRAPHQL = "https://practice.phonescope.app/graphql";
+    private static final String GRAPHQL = "https://practice.wiresay.com/graphql";
     private static final int TIMEOUT_MS = 15_000;
-    /** Analytics go to Mixpanel's public ingestion API with a made-up project token: Phonescope reads the events. */
+    /** Analytics go to Mixpanel's public ingestion API with a made-up project token: Wiresay reads the events. */
     private static final String MIXPANEL = "https://api.mixpanel.com/track";
     private static final String NOTIFY_CHANNEL = "orders";
 
@@ -114,7 +114,7 @@ public final class MainActivity extends Activity {
             deviceId = UUID.randomUUID().toString();
             prefs.edit().putString("device_id", deviceId).apply();
         }
-        // "Slow start": heavy work on the main thread before the first frame, for Phonescope's launch time
+        // "Slow start": heavy work on the main thread before the first frame, for Wiresay's launch time
         if (prefs.getBoolean("slow_start", false)) SystemClock.sleep(1500);
 
         LinearLayout root = new LinearLayout(this);
@@ -122,7 +122,7 @@ public final class MainActivity extends Activity {
         root.setPadding(dp(12), dp(8), dp(12), 0);
 
         TextView title = new TextView(this);
-        title.setText("Phonescope Practice");
+        title.setText("Wiresay Practice");
         title.setTextSize(22);
         title.setTypeface(Typeface.DEFAULT_BOLD);
         root.addView(title);
@@ -245,10 +245,10 @@ public final class MainActivity extends Activity {
         autorun(intent);
     }
 
-    /** Deep links: phonescope-practice://orders opens the orders, phonescope-practice://product/5 a product. */
+    /** Deep links: wiresay-practice://orders opens the orders, wiresay-practice://product/5 a product; the former phonescope-practice:// too. */
     private void open(Intent intent) {
         Uri uri = intent == null ? null : intent.getData();
-        if (uri == null || !"phonescope-practice".equals(uri.getScheme())) return;
+        if (uri == null || !("wiresay-practice".equals(uri.getScheme()) || "phonescope-practice".equals(uri.getScheme()))) return;
         track("deeplink_opened", "url", uri.toString());  // not in the tracking plan
         if ("orders".equals(uri.getHost())) {
             orders();
@@ -368,7 +368,7 @@ public final class MainActivity extends Activity {
                     .put("items", new JSONArray().put(new JSONObject().put("id", 1).put("qty", 2)));
             run(this::checkout, "POST", "https://" + BIN + "/post", body.toString(),
                     r -> {
-                        showLines("Order sent (secrets should be masked in Phonescope)", pretty(r.text()));
+                        showLines("Order sent (secrets should be masked in Wiresay)", pretty(r.text()));
                         // bug left in on purpose: a typo in the event name
                         track("purchse", "order_id", 1001, "revenue", 29.98, "currency", "USD");
                     });
@@ -383,7 +383,7 @@ public final class MainActivity extends Activity {
     }
 
     private void image() {
-        run(this::image, "GET", API + "/image/400x200/008080/ffffff?text=Phonescope+Practice", null, r -> {
+        run(this::image, "GET", API + "/image/400x200/008080/ffffff?text=Wiresay+Practice", null, r -> {
             Bitmap bmp = BitmapFactory.decodeByteArray(r.body, 0, r.body.length);
             items.clear();
             Item it = new Item("Image " + (bmp == null ? "?" : bmp.getWidth() + "×" + bmp.getHeight()),
@@ -415,7 +415,7 @@ public final class MainActivity extends Activity {
     }
 
     /**
-     * The screen is ready, the server isn't: GET /v1/orders on a host that doesn't exist. With a stub in Phonescope
+     * The screen is ready, the server isn't: GET /v1/orders on a host that doesn't exist. With a stub in Wiresay
      * it shows the orders, an empty state, long names, unknown statuses and errors, like the real backend would.
      */
     private void orders() {
@@ -426,8 +426,8 @@ public final class MainActivity extends Activity {
             ui.post(() -> {
                 if (isFinishing()) return;
                 if (r.error instanceof UnknownHostException) {
-                    fail("The orders server isn't ready yet. Add a stub for api.demo-shop.test in Phonescope");
-                    showLines("No backend", "GET " + ORDERS + "\n\nThe host doesn't exist. Phonescope → Stubs → "
+                    fail("The orders server isn't ready yet. Add a stub for api.demo-shop.test in Wiresay");
+                    showLines("No backend", "GET " + ORDERS + "\n\nThe host doesn't exist. Wiresay → Stubs → "
                             + "Import → stubs/orders.json from github.com/olehartsybashevCA/phonescope-practice, or create a stub for this address.");
                 } else if (r.error != null) {
                     fail(explain(r.error));
@@ -576,7 +576,7 @@ public final class MainActivity extends Activity {
         }
     }
 
-    /** 500 rows that take a while to draw: scroll it and run Phonescope's smoothness check. */
+    /** 500 rows that take a while to draw: scroll it and run Wiresay's smoothness check. */
     private void longList() {
         lastAction = null;
         items.clear();
@@ -631,7 +631,7 @@ public final class MainActivity extends Activity {
                     .put("distinct_id", deviceId)
                     .put("time", System.currentTimeMillis())
                     .put("$os", "Android")
-                    .put("app_version", "1.1");
+                    .put("app_version", "1.2");
             for (int i = 0; i + 1 < kv.length; i += 2) props.put((String) kv[i], kv[i + 1]);
             JSONArray batch = new JSONArray().put(new JSONObject().put("event", event).put("properties", props));
             String data = Base64.encodeToString(batch.toString().getBytes(StandardCharsets.UTF_8), Base64.NO_WRAP);
@@ -650,7 +650,7 @@ public final class MainActivity extends Activity {
             c.setConnectTimeout(TIMEOUT_MS);
             c.setReadTimeout(TIMEOUT_MS);
             c.setDoOutput(true);
-            c.setRequestProperty("User-Agent", "PhonescopePractice/1.1 (Android " + Build.VERSION.RELEASE + ")");
+            c.setRequestProperty("User-Agent", "WiresayPractice/1.2 (Android " + Build.VERSION.RELEASE + ")");
             c.setRequestProperty("Content-Type", "application/x-www-form-urlencoded");
             try (OutputStream out = c.getOutputStream()) {
                 out.write(body.getBytes(StandardCharsets.UTF_8));
@@ -666,7 +666,7 @@ public final class MainActivity extends Activity {
 
     // ---------- Languages ----------
 
-    /** Translations for Phonescope's app language check. "My orders" is left untranslated in Russian on purpose. */
+    /** Translations for Wiresay's app language check. "My orders" is left untranslated in Russian on purpose. */
     private static final Map<String, Map<String, String>> TR = new HashMap<>();
 
     static {
@@ -715,7 +715,7 @@ public final class MainActivity extends Activity {
         done("Wrote a warning and an error to logcat (tag " + TAG + ")");
     }
 
-    /** Opens a product card; go back and repeat to see memory grow (or not) in Phonescope's leak check. */
+    /** Opens a product card; go back and repeat to see memory grow (or not) in Wiresay's leak check. */
     private void details(boolean leak) {
         startActivity(new android.content.Intent(this, DetailsActivity.class).putExtra("leak", leak));
     }
@@ -775,7 +775,7 @@ public final class MainActivity extends Activity {
             c.setRequestMethod(method);
             c.setConnectTimeout(TIMEOUT_MS);
             c.setReadTimeout(TIMEOUT_MS);
-            c.setRequestProperty("User-Agent", "PhonescopePractice/1.1 (Android " + Build.VERSION.RELEASE + ")");
+            c.setRequestProperty("User-Agent", "WiresayPractice/1.2 (Android " + Build.VERSION.RELEASE + ")");
             c.setRequestProperty("Accept", "application/json");
             c.setRequestProperty("X-Request-Id", UUID.randomUUID().toString());
             if (token != null && url.startsWith(API)) c.setRequestProperty("Authorization", "Bearer " + token);
