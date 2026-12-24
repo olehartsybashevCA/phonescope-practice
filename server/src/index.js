@@ -113,7 +113,7 @@ const HELP = `Wiresay Practice: the GraphQL server of the practice apps.
 POST /graphql with {"query": "{ orders { id title status } }"}
 
 Apps and tasks: https://wiresay.com/learn/practice-app
-Source: https://github.com/olehartsybashevCA/phonescope-practice
+Source: https://github.com/olehartsybashevCA/wiresay-practice
 `;
 
 function json(data, status = 200) {

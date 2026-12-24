@@ -428,7 +428,7 @@ public final class MainActivity extends Activity {
                 if (r.error instanceof UnknownHostException) {
                     fail("The orders server isn't ready yet. Add a stub for api.demo-shop.test in Wiresay");
                     showLines("No backend", "GET " + ORDERS + "\n\nThe host doesn't exist. Wiresay → Stubs → "
-                            + "Import → stubs/orders.json from github.com/olehartsybashevCA/phonescope-practice, or create a stub for this address.");
+                            + "Import → stubs/orders.json from github.com/olehartsybashevCA/wiresay-practice, or create a stub for this address.");
                 } else if (r.error != null) {
                     fail(explain(r.error));
                 } else if (r.code >= 400) {
